@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=600">
+<title>FOCUS 25 — Study Timer</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:600px;height:600px;overflow:hidden;background:#0f3d2e;font-family:Arial,Helvetica,sans-serif}
+  .stage{position:relative;width:600px;height:600px;overflow:hidden;background:linear-gradient(180deg,#0f3d2e 0%,#095c43 62%,#fdf6e3 62.2%,#fdf6e3 100%);color:#fff}
+  .desk{position:absolute;left:0;right:0;top:372px;height:228px;background:#fdf6e3}
+  .book{position:absolute;top:372px;left:34px;width:200px;height:104px;transform-origin:50% 100%;animation:bookopen 10s linear both}
+  .book .page{position:absolute;top:6px;height:92px;width:98px;background:#fff;border:2px solid #223;margin:0}
+  .book .l{left:0;border-radius:8px 2px 8px 8px}
+  .book .r{right:0;border-radius:2px 8px 8px 2px}
+  .book .lines{position:absolute;top:22px;left:12px;right:12px;height:8px;background:#9fb7ad;border-radius:99px;box-shadow:0 16px #c8d8d0,0 32px #9fb7ad,0 48px #c8d8d0}
+  .phone{position:absolute;top:392px;right:28px;width:66px;height:126px;background:#111;border-radius:12px;border:3px solid #333;transform:rotate(-9deg);animation:phoneAway 10s linear both}
+  .phone:after{content:"";position:absolute;inset:9px 7px;background:#b9f1ff;border-radius:6px}
+  .phone:before{content:"💬";position:absolute;z-index:2;top:28px;left:14px;font-size:30px}
+  .phoneTag{position:absolute;top:352px;right:96px;background:#ffcc00;color:#111;font-weight:900;font-size:18px;padding:7px 10px;border-radius:99px;transform:rotate(5deg);animation:tagHide 10s linear both}
+  .title{position:absolute;top:28px;left:34px;right:34px;text-align:center;animation:titleIn 10s linear both}
+  .title .small{display:inline-block;background:#ffcc00;color:#111;font-weight:900;letter-spacing:2px;font-size:17px;padding:7px 13px;border-radius:99px}
+  .title h1{margin-top:14px;font-size:58px;line-height:1.02;font-weight:900;text-shadow:0 4px 0 #06231a}
+  .title h1 b{color:#ffcc00}
+  .sub{position:absolute;top:205px;left:55px;right:55px;text-align:center;font-size:24px;line-height:1.35;font-weight:700;animation:subSwap 10s linear both}
+  .timerWrap{position:absolute;left:180px;top:252px;width:240px;height:290px;animation:timerLand 10s linear both}
+  .hand{position:absolute;left:238px;top:232px;width:44px;height:30px;z-index:5;animation:handTap 10s linear both}
+  .hand:before{content:"👆";font-size:38px;line-height:1}
+  .timer{position:absolute;inset:0;background:#111827;border:8px solid #ffcc00;border-radius:42px;box-shadow:0 18px 0 rgba(0,0,0,.18), inset 0 0 0 4px #fff}
+  .timer:before{content:"";position:absolute;top:-26px;left:94px;width:44px;height:28px;background:#111827;border-radius:12px 12px 0 0;border:5px solid #ffcc00;border-bottom:none}
+  .dial{position:absolute;left:42px;top:28px;width:140px;height:140px;border-radius:50%;background:#fdf6e3;border:5px solid #111}
+  .ticks{position:absolute;inset:7px;border-radius:50%;border:3px dashed #111;opacity:.45}
+  .needle{position:absolute;left:67px;top:68px;width:6px;height:58px;background:#d7263d;border-radius:99px;transform-origin:50% 0;animation:needle 10s linear both}
+  .pin{position:absolute;left:62px;top:62px;width:16px;height:16px;background:#111;border-radius:50%}
+  .screen{position:absolute;left:38px;top:182px;width:148px;height:58px;background:#ffcc00;border-radius:12px;border:4px solid #111;text-align:center;padding-top:8px}
+  .screen .t{font-size:34px;font-weight:900;color:#111;line-height:1}
+  .screen .s{font-size:13px;font-weight:900;color:#333;letter-spacing:1px}
+  .settings{position:absolute;left:18px;right:18px;top:252px;display:flex;gap:10px}
+  .pill{flex:1;text-align:center;font-weight:900;font-size:20px;padding:9px 0;border-radius:99px;border:3px solid #111;background:#fff;color:#111}
+  .pill.on{animation:setOn 10s linear both}
+  .burst{position:absolute;right:18px;top:238px;width:118px;height:118px;z-index:6;animation:burstPulse 10s linear both}
+  .burst:before{content:"";position:absolute;inset:0;background:#ff5964;clip-path:polygon(50% 0%,61% 18%,80% 8%,82% 28%,100% 30%,91% 48%,100% 62%,84% 70%,88% 90%,68% 85%,60% 100%,45% 88%,28% 100%,24% 82%,4% 88%,8% 66%,0% 52%,17% 45%,10% 26%,30% 30%,32% 10%,46% 20%)}
+  .burst span{position:absolute;inset:28px 8px;text-align:center;color:#fff;font-weight:900;font-size:26px;line-height:1.05;transform:rotate(-8deg)}
+  .price{position:absolute;left:22px;top:438px;background:#111827;color:#fff;border-radius:18px;padding:14px 18px;animation:pricePop 10s linear both;z-index:7}
+  .price .big{font-size:38px;font-weight:900;color:#ffcc00;line-height:1}
+  .price .lab{font-size:14px;font-weight:700;letter-spacing:1px;margin-top:4px}
+  .brand{position:absolute;left:0;right:0;top:516px;text-align:center;color:#174233;animation:brandIn 10s linear both;z-index:7}
+  .brand .name{font-size:40px;font-weight:900;letter-spacing:1px}
+  .brand .name i{color:#d7263d;font-style:normal}
+  .brand .tag{font-size:20px;font-weight:700;margin-top:5px}
+  .end{position:absolute;left:0;right:0;top:22px;text-align:center;animation:endIn 10s linear both;z-index:8}
+  .end .cta{display:inline-block;background:#d7263d;color:#fff;font-size:25px;font-weight:900;padding:12px 22px;border-radius:99px;box-shadow:0 6px 0 #7a1020}
+  @keyframes titleIn{0%,18%{transform:translateY(-18px) scale(.96);opacity:0}24%,86%{transform:none;opacity:1}92%,100%{transform:translateY(-12px);opacity:0}}
+  @keyframes subSwap{0%,28%{opacity:0;transform:translateY(10px)}34%,58%{opacity:1;transform:none}64%,100%{opacity:0}}
+  @keyframes timerLand{0%{transform:translateY(-420px) rotate(-8deg);opacity:0}10%{opacity:1}18%{transform:translateY(0) rotate(0)}21%{transform:translateY(-10px)}26%,100%{transform:none}}
+  @keyframes needle{0%,29%{transform:rotate(0deg)}34%{transform:rotate(72deg)}44%,68%{transform:rotate(180deg)}74%,100%{transform:rotate(250deg)}}
+  @keyframes handTap{0%,26%{opacity:0;transform:translateY(-46px) scale(.8)}32%{opacity:1;transform:translateY(0) scale(1)}38%{transform:translateY(-8px) scale(.92)}46%,100%{opacity:0;transform:translateY(-30px)}}
+  @keyframes setOn{0%,39%{background:#fff}44%,100%{background:#7ee081}}
+  @keyframes phoneAway{0%,52%{transform:rotate(-9deg) translateY(0)}62%,100%{transform:rotate(28deg) translateY(115px);opacity:.25}}
+  @keyframes tagHide{0%,52%{opacity:1}60%,100%{opacity:0;transform:translateY(-18px) rotate(12deg)}}
+  @keyframes bookopen{0%,54%{transform:scaleX(.75) rotate(-2deg)}66%,100%{transform:scaleX(1) rotate(0)}}
+  @keyframes burstPulse{0%,68%{opacity:0;transform:scale(.5) rotate(-12deg)}76%,100%{opacity:1;transform:scale(1) rotate(0)}}
+  @keyframes pricePop{0%,74%{opacity:0;transform:scale(.7) rotate(-4deg)}82%,100%{opacity:1;transform:scale(1) rotate(0)}}
+  @keyframes brandIn{0%,74%{opacity:0;transform:translateY(16px)}82%,100%{opacity:1;transform:none}}
+  @keyframes endIn{0%,86%{opacity:0;transform:translateY(-14px)}93%,100%{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="desk"></div>
+  <div class="title"><span class="small">PHONE DOWN. BOOK OPEN.</span><h1>Study <b>focus,</b><br>on a timer.</h1></div>
+  <div class="sub">Set it. Study for 25 minutes.<br>Then a 5-minute break.</div>
+  <div class="book"><div class="page l"></div><div class="page r"></div><div class="lines"></div></div>
+  <div class="phoneTag">distraction!</div><div class="phone"></div>
+  <div class="hand"></div>
+  <div class="timerWrap">
+    <div class="timer"><div class="dial"><div class="ticks"></div><div class="needle"></div><div class="pin"></div></div><div class="screen"><div class="t">25:00</div><div class="s">STUDY TIMER</div></div><div class="settings"><div class="pill on">25 min</div><div class="pill">5 min</div></div></div>
+  </div>
+  <div class="burst"><span>distraction<br>down!</span></div>
+  <div class="end"><span class="cta">YOUR BOOK. YOUR TIMER. ★ ₹299</span></div>
+  <div class="price"><div class="big">₹299</div><div class="lab">STUDY TIMER</div></div>
+  <div class="brand"><div class="name">FOCUS<i>25</i></div><div class="tag">25 minutes on. 5 minutes off.</div></div>
+</div>
+</body>
+</html>
